@@ -1,0 +1,18 @@
+{
+  "name": "혼란방지스튜디오 플레이테스트",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "forwardPorts": [
+    8765,
+    8770
+  ],
+  "portsAttributes": {
+    "8765": {
+      "label": "히든워드",
+      "onAutoForward": "silent"
+    },
+    "8770": {
+      "label": "단어영토전",
+      "onAutoForward": "silent"
+    }
+  }
+}

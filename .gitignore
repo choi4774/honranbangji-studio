@@ -1,0 +1,3 @@
+*.tar.gz
+.studio-runtime/
+__pycache__/

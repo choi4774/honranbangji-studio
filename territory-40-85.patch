@@ -1,0 +1,64 @@
+diff --git a/games/territory/game.py b/games/territory/game.py
+--- a/games/territory/game.py
++++ b/games/territory/game.py
+@@ -13,4 +13,6 @@
+ 
+ BOARD_SIZES = (5, 6, 7, 8)
++CAPTURE_THRESHOLD = 40
++LOCK_THRESHOLD = 85
+ GAME_WORDS = tuple(dict.fromkeys("""
+ 나무 사과 바다 산 강 계곡 동굴 구름 하늘 태양 별 달 지구 우주 파도 숲
+@@ -136,5 +138,5 @@
+             previous = board[index]
+             best_player = None
+-            best = max(20, previous["score"] or 0)
++            best = max(CAPTURE_THRESHOLD, previous["score"] or 0)
+             scores = []
+             for player in priority:
+@@ -158,5 +160,5 @@
+                     best, best_player = score, player
+             if best_player is not None:
+-                board[index] = {**previous, "owner": best_player, "score": best, "locked": best > 80}
++                board[index] = {**previous, "owner": best_player, "score": best, "locked": best > LOCK_THRESHOLD}
+             cell = board[index]
+             entries.append({"index": index, "beforeOwner": previous["owner"], "beforeScore": previous["score"],
+diff --git a/games/territory/static/board.js b/games/territory/static/board.js
+--- a/games/territory/static/board.js
++++ b/games/territory/static/board.js
+@@ -197,5 +197,5 @@
+       ${heading(room,me)}${resolved?wordCards(room,me,colors):""}<div class="land-arena">${map(room,me,colors)}
+       <div class="land-side">${command(room,me,state)}${playerStandings(room,me,colors)}
+-        <div class="land-threshold"><span><b>20% 초과</b> 점령 가능</span><span><b>80% 초과</b> 확정</span></div>
++        <div class="land-threshold"><span><b>40% 초과</b> 점령 가능</span><span><b>85% 초과</b> 확정</span></div>
+       </div></div>
+       ${!resolved?wordCards(room,me,colors):""}${report(room,state,colors)}<button class="land-report-link" type="button" data-do="report-game">단어 신고</button>
+diff --git a/games/territory/static/index.html b/games/territory/static/index.html
+--- a/games/territory/static/index.html
++++ b/games/territory/static/index.html
+@@ -5,5 +5,5 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta name="theme-color" content="#173c32">
+-  <meta name="description" content="한 단어로 주변 칸을 점령하고 내 영토를 넓히세요. 5×5부터 8×8까지 원하는 크기의 게임판에서 친구와 겨루는 한국어 단어 전략 게임.">
++  <meta name="description" content="한 단어로 주변 칸을 점령하고 내 영토를 넓히세요. 빈칸은 유사도 40%를 넘는 최고점으로 점령하고, 85%를 넘겨 차지한 땅은 확정돼요.">
+   <title>단어 영토전 · 온라인 단어 전략 게임</title>
+   <link rel="stylesheet" href="/static/style.css">
+@@ -15,5 +15,5 @@
+ <header class="top"><div class="bar"><a href="/" class="brand" aria-label="단어 영토전 로비"><span class="land-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>단어 영토전</a><nav aria-label="이용 안내"><a href="/rules">게임 방법</a><a href="/similarity">유사도 테스트</a></nav><button type="button" id="profile" class="profile" aria-label="닉네임 설정">닉네임 설정</button></div></header>
+ <main id="app" class="wrap"><section class="hero">
+-  <div class="hero-copy"><div class="game-meta">2–6명 <i></i> 온라인 단어 전략 게임</div><h1>단어 영토전<span>.</span></h1><p>한 단어로 어디까지 차지할 수 있을까요?<br>서로 가까운 단어들을 묶어 내 땅을 넓혀요.</p><a class="btn accent" href="/quick">빠른 시작 <span aria-hidden="true">↗</span></a></div>
++  <div class="hero-copy"><div class="game-meta">2–6명 <i></i> 온라인 단어 전략 게임</div><h1>단어 영토전<span>.</span></h1><p>한 단어로 어디까지 차지할 수 있을까요?<br>빈칸은 유사도 40%를 넘는 최고점으로 점령해요. 85%를 넘겨 차지한 땅은 끝까지 내 땅이에요.</p><a class="btn accent" href="/quick">빠른 시작 <span aria-hidden="true">↗</span></a></div>
+   <div class="map-art" aria-hidden="true"><div class="map-shadow"><div class="demo-map"><span class="demo-cell ">산<i></i></span><span class="demo-cell mint">하늘<i></i></span><span class="demo-cell mint">바위<i></i></span><span class="demo-cell mint">새<i></i></span><span class="demo-cell ">바람<i></i></span><span class="demo-cell ">숲<i></i></span><span class="demo-cell mint">나무<i></i></span><span class="demo-cell mint">꽃<i></i></span><span class="demo-cell ">벌<i></i></span><span class="demo-cell ">나비<i></i></span><span class="demo-cell ">풀<i></i></span><span class="demo-cell gold">뿌리<i></i></span><span class="demo-cell gold focus">씨앗<i></i></span><span class="demo-cell lilac">잎<i></i></span><span class="demo-cell ">비<i></i></span><span class="demo-cell ">물<i></i></span><span class="demo-cell gold">강<i></i></span><span class="demo-cell gold">열매<i></i></span><span class="demo-cell lilac">흙<i></i></span><span class="demo-cell lilac">눈<i></i></span><span class="demo-cell ">바다<i></i></span><span class="demo-cell ">모래<i></i></span><span class="demo-cell ">섬<i></i></span><span class="demo-cell ">파도<i></i></span><span class="demo-cell ">배<i></i></span></div></div></div>
+ </section>
+diff --git a/games/territory/static/rules.html b/games/territory/static/rules.html
+--- a/games/territory/static/rules.html
++++ b/games/territory/static/rules.html
+@@ -17,7 +17,7 @@
+ <li><strong>중심 칸 고르기</strong><p>추첨으로 첫 순서를 정해요. 차례인 사람이 아직 확정되지 않은 칸 하나를 고르면 그 칸과 가로·세로·대각선으로 붙은 한 칸씩이 대상이 돼요. 가운데는 최대 9칸, 가장자리는 6칸, 모서리는 4칸이에요. 확정된 칸은 제외해요.</p></li>
+ <li><strong>모두 한 단어씩 제출하기</strong><p>사전에 등재된 한글 단어 하나를 내요. 중심 칸과 바로 주변 칸에 쓰인 단어는 확정 땅에 적혀 있어도 제출할 수 없어요. 임의로 이어 붙인 말도 사용할 수 없어요. 모두 제출하면 각자의 단어를 한꺼번에 공개하고 칸마다 점수를 비교해요.</p></li>
+-<li><strong>칸마다 소유자 정하기</strong><p>빈칸은 20%를 넘은 최고점이 차지해요. 이미 주인이 있는 칸은 그곳에 기록된 점수까지 넘어야 바뀌어요. 이번 턴 최고점이 동점이면 중심 칸을 고른 사람이 우선이고, 그 사람이 동점에 없으면 그다음 차례부터 앞선 사람이 차지해요.</p></li>
++<li><strong>칸마다 소유자 정하기</strong><p>빈칸은 40%를 넘은 최고점이 차지해요. 이미 주인이 있는 칸은 그곳에 기록된 점수까지 넘어야 바뀌어요. 이번 턴 최고점이 동점이면 중심 칸을 고른 사람이 우선이고, 그 사람이 동점에 없으면 그다음 차례부터 앞선 사람이 차지해요.</p></li>
+ <li><strong>결과 확인하고 다음 턴으로</strong><p>내 화면에서 내 땅은 항상 초록색이고 1대1 상대는 빨간색이에요. 임시 땅은 연하게, 확정 땅은 진한 색과 자물쇠로 표시해요. 결과를 본 뒤 다음 순서의 사람이 턴을 시작해요. 한 사람이 전체 칸의 절반 이상을 차지하거나 모든 칸에 주인이 생기면 끝나요. 최다 점령자가 승리하고, 동점이면 공동 승리예요.</p></li></ol></section>
+-<aside class="panel score-rules"><h2>점수 읽는 법</h2><div class="rule-band"><b>20% 이하</b><span>이번 점수로는 점령할 수 없어요.</span></div><div class="rule-band"><b>20% 초과 ~ 80% 이하</b><span>영토를 차지할 수 있어요. 더 높은 점수가 나오면 탈환할 수 있어요.</span></div><div class="rule-band locked-band"><b>80% 초과 · 확정</b><span>이번 턴의 승자가 영구 보유해요. 다음 턴부터 선택하거나 빼앗을 수 없어요.</span></div><p class="example">예를 들어 ‘야구장’을 82%로 확정했다면 상대가 다음 턴에 98%를 내도 계속 내 땅이에요.</p><p class="footnote">‘자료 부족’은 점수를 계산할 수 없는 단어쌍이에요. 해당 칸의 점령 경쟁에서 제외돼요.</p></aside></div>
++<aside class="panel score-rules"><h2>점수 읽는 법</h2><div class="rule-band"><b>40% 이하</b><span>이번 점수로는 점령할 수 없어요.</span></div><div class="rule-band"><b>40% 초과 ~ 85% 이하</b><span>영토를 차지할 수 있어요. 더 높은 점수가 나오면 탈환할 수 있어요.</span></div><div class="rule-band locked-band"><b>85% 초과 · 확정</b><span>이번 턴의 승자가 영구 보유해요. 다음 턴부터 선택하거나 빼앗을 수 없어요.</span></div><p class="example">예를 들어 ‘야구장’을 86%로 확정했다면 상대가 다음 턴에 98%를 내도 계속 내 땅이에요.</p><p class="footnote">‘자료 부족’은 점수를 계산할 수 없는 단어쌍이에요. 해당 칸의 점령 경쟁에서 제외돼요.</p></aside></div>
+ <section class="board-victory panel"><h2>게임판과 승리 조건</h2>
+ <div class="victory-row"><strong>5 × 5</strong><span>총 25칸 중 <b>13칸</b> 선점</span></div>
