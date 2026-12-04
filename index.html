@@ -81,10 +81,14 @@ h1 { font-size: clamp(1.85rem, 4.7vw, 4.05rem); line-height: 1.15; letter-spacin
 .game-title p, .rule-heading > p[lang] { color: var(--muted); font-family: "Arial", sans-serif; font-size: .96rem; letter-spacing: -.01em; }
 .game-title h2, .rule-heading h2 { font-size: clamp(1.95rem, 3.3vw, 2.85rem); line-height: 1.25; letter-spacing: -.075em; margin: .18rem 0 .6rem; }
 .description, .rule-body li { font-size: 1rem; line-height: 1.73; letter-spacing: -.035em; color: #424249; }
-.actions { margin-top: auto; padding-top: 1.45rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: auto; padding-top: 1.45rem; }
 .action, .back-link { display: inline-flex; align-items: center; justify-content: center; min-height: 2.8rem; font-size: .98rem; font-weight: 700; text-decoration: none; }
 .action { padding: .55rem 1.3rem; border: 1px solid var(--ink); border-radius: .55rem; background: var(--ink); color: white; }
 .action:hover { background: #41404d; }
+[hidden] { display: none !important; }
+.actions:has([data-play]:not([hidden])) [data-game] { background: transparent; color: var(--ink); }
+.actions:has([data-play]:not([hidden])) [data-game]:hover { background: #eeedf1; }
+.rule-heading [data-play] { margin-top: 1rem; }
 .game-detail { display: none; padding-top: 1rem; }
 .game-detail:target { display: block; }
 body:has(.game-detail:target) .shelf, body:has(.game-detail:target) .masthead > p { display: none; }
@@ -143,7 +147,10 @@ body:has(.game-detail:target) .shelf, body:has(.game-detail:target) .masthead > 
         <div class="game-info">
           <div class="game-title"><p lang="en">Hidden Word</p><h2>히든워드</h2></div>
           <p class="description">내 비밀 단어를 숨기고, 친구가 낸 힌트로 친구의 단어를 추리하세요.</p>
-          <div class="actions"><a class="action" href="#hiddenword" data-game="hiddenword" aria-label="히든워드 게임 소개">게임 소개</a></div>
+          <div class="actions">
+            <a class="action" data-play="hiddenword" aria-label="히든워드 플레이하기" hidden>플레이하기</a>
+            <a class="action" href="#hiddenword" data-game="hiddenword" aria-label="히든워드 게임 소개와 방법">게임 소개 · 방법</a>
+          </div>
         </div>
       </article>
       <article class="game territory">
@@ -159,8 +166,11 @@ body:has(.game-detail:target) .shelf, body:has(.game-detail:target) .masthead > 
         </div>
         <div class="game-info">
           <div class="game-title"><p lang="en">Word Territory</p><h2>단어영토전</h2></div>
-          <p class="description">한 단어를 내고 주변 칸의 단어들과 유사도를 겨루세요. 가장 많은 땅을 차지하면 승리해요.</p>
-          <div class="actions"><a class="action" href="#territory" data-game="territory" aria-label="단어영토전 게임 소개">게임 소개</a></div>
+          <p class="description">주변 칸의 단어와 얼마나 비슷할까요? 유사도 40%를 넘긴 최고점으로 빈 땅을 차지하고, 85%를 넘기면 내 땅을 잠글 수 있어요.</p>
+          <div class="actions">
+            <a class="action" data-play="territory" aria-label="단어영토전 플레이하기" hidden>플레이하기</a>
+            <a class="action" href="#territory" data-game="territory" aria-label="단어영토전 게임 소개와 방법">게임 소개 · 방법</a>
+          </div>
         </div>
       </article>
     </section>
@@ -168,7 +178,8 @@ body:has(.game-detail:target) .shelf, body:has(.game-detail:target) .masthead > 
       <a class="back-link" href="#games">게임 목록으로</a>
       <div class="rule-panel">
         <div class="rule-heading"><p lang="en">Hidden Word</p><h2 id="hiddenword-title" tabindex="-1">히든워드</h2>
-          <p class="status">온라인 플레이 준비 중</p></div>
+          <a class="action" data-play="hiddenword" aria-label="히든워드 플레이하기" hidden>플레이하기</a>
+          <p class="status" data-pending="hiddenword">온라인 플레이 준비 중</p></div>
         <div class="rule-body">
           <h3>게임 방법</h3>
           <ol>
@@ -183,13 +194,15 @@ body:has(.game-detail:target) .shelf, body:has(.game-detail:target) .masthead > 
       <a class="back-link" href="#games">게임 목록으로</a>
       <div class="rule-panel">
         <div class="rule-heading"><p lang="en">Word Territory</p><h2 id="territory-title" tabindex="-1">단어영토전</h2>
-          <p class="status">온라인 플레이 준비 중</p></div>
+          <a class="action" data-play="territory" aria-label="단어영토전 플레이하기" hidden>플레이하기</a>
+          <p class="status" data-pending="territory">온라인 플레이 준비 중</p></div>
         <div class="rule-body">
           <h3>게임 방법</h3>
           <ol>
             <li><strong>중심 칸을 고르세요.</strong> 차례인 사람이 칸을 하나 고르면 그 칸과 바로 옆, 대각선의 칸까지 이번 턴의 대상이 돼요.</li>
-            <li><strong>단어 하나로 여러 칸을 노리세요.</strong> 모두 한 단어씩 제출해요. 각 칸에 적힌 말과 유사도가 높은 단어가 유리해요.</li>
-            <li><strong>가장 많은 땅을 차지하세요.</strong> 20%를 넘어야 빈칸을 점령할 수 있고 80%를 넘겨 이긴 땅은 지켜낼 수 있어요. 한 사람이 절반 이상을 차지하거나 모든 칸에 주인이 생기면 끝나요.</li>
+            <li><strong>단어 하나로 여러 칸을 노리세요.</strong> 모두 한 단어씩 내면 각 칸의 단어와 유사도를 비교해요. 빈칸은 40%를 넘긴 사람 중 가장 높은 점수를 낸 사람이 차지해요. 정확히 40%면 점령할 수 없어요.</li>
+            <li><strong>85%를 넘겨 땅을 잠그세요.</strong> 85%까지는 점령한 뒤에도 다른 사람이 기존 점수를 넘기면 땅을 빼앗을 수 있어요. 85%를 넘긴 점수로 차지한 땅은 게임이 끝날 때까지 내 땅이에요.</li>
+            <li><strong>가장 많은 땅을 차지하세요.</strong> 한 사람이 판의 절반 이상을 차지하거나 모든 칸에 주인이 생기면 끝나요. 땅이 가장 많은 사람이 승리해요.</li>
           </ol>
         </div>
       </div>
@@ -206,8 +219,7 @@ window.STUDIO_GAMES = Object.freeze({
 <script>
 (() => {
   const names = { hiddenword: "히든워드", territory: "단어영토전" };
-  const links = document.querySelectorAll("[data-game]");
-  const destinations = new Map();
+  const playLinks = document.querySelectorAll("[data-play]");
   const loopback = new Set(["localhost", "127.0.0.1", "[::1]"]);
   const studioTitle = document.title;
   let previousGame = "";
@@ -228,24 +240,19 @@ window.STUDIO_GAMES = Object.freeze({
     return null;
   }
 
-  for (const link of links) {
-    const game = link.dataset.game;
+  for (const link of playLinks) {
+    const game = link.dataset.play;
     const url = gameURL(window.STUDIO_GAMES?.[game]);
-    if (!url) continue;
-    destinations.set(game, url);
-    link.href = url.href;
-    link.textContent = "플레이하기";
-    link.setAttribute("aria-label", names[game] + " 플레이하기");
+    if (url) {
+      link.href = url.href;
+      link.hidden = false;
+      document.querySelector('[data-pending="' + game + '"]').hidden = true;
+    }
   }
 
   function showRoute(moveFocus) {
     const game = location.hash.slice(1);
     if (Object.hasOwn(names, game)) {
-      const url = destinations.get(game);
-      if (url) {
-        location.replace(url.href);
-        return;
-      }
       previousGame = game;
       document.title = names[game] + " · " + studioTitle;
       if (moveFocus) document.getElementById(game + "-title").focus();
